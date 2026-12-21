@@ -1,0 +1,101 @@
+{
+  "_info": [
+    "Einzige Quelle fuer alle BLE-UUIDs der Sensorboxen.",
+    "UUID = <base>-TTTT-4000-8000-0000000000GG, TTTT = Typnummer (hex), GG = Groessennummer (hex).",
+    "GG 00 = Service, GG 01 = Zeit, ab 02 die Groessen, ab 32 (hex 20) Befehle vom Smartphone (cmd).",
+    "cmd: button = Taster schreibt 1 (float32 LE); edit = Eingabefeld, wird beim Druck auf 'button' gesendet.",
+    "event: Geraet sendet nur bei Ereignissen, Zeitachse im Experiment ist diese Groesse statt GG 01.",
+    "REGELN: Nummern nie aendern oder neu vergeben. Neue Sensoren/Groessen nur anhaengen."
+  ],
+  "base": "4691d4d7",
+  "sensors": {
+    "multimeter": {
+      "id": 1, "name": "Multimeter",
+      "q": [
+        {"key": "U", "nr": 2, "unit": "V",  "label": "Spannung"},
+        {"key": "I", "nr": 3, "unit": "mA", "label": "Stromstärke"}
+      ]
+    },
+    "kraft": {
+      "id": 2, "name": "Kraftsensor",
+      "q": [
+        {"key": "F", "nr": 2, "unit": "N", "label": "Kraft"},
+        {"key": "m", "nr": 3, "unit": "g", "label": "Masse"}
+      ],
+      "cmd": [
+        {"key": "tara", "nr": 32, "type": "button", "label": "Tarieren"},
+        {"key": "cal",  "nr": 33, "type": "edit", "label": "Referenzmasse", "unit": "g", "button": "Kalibrieren"}
+      ]
+    },
+    "magnet": {
+      "id": 3, "name": "Magnetfeldsensor",
+      "q": [
+        {"key": "Bx", "nr": 2, "unit": "mT", "label": "Magnetfeld x"},
+        {"key": "By", "nr": 3, "unit": "mT", "label": "Magnetfeld y"},
+        {"key": "Bz", "nr": 4, "unit": "mT", "label": "Magnetfeld z"},
+        {"key": "B",  "nr": 5, "unit": "mT", "label": "Magnetfeld gesamt"}
+      ],
+      "cmd": [
+        {"key": "zero", "nr": 32, "type": "button", "label": "Nullen"}
+      ]
+    },
+    "temperatur": {
+      "id": 4, "name": "Thermometer",
+      "q": [
+        {"key": "T1", "nr": 2, "unit": "°C", "label": "Temperatur 1"},
+        {"key": "T2", "nr": 3, "unit": "°C", "label": "Temperatur 2"}
+      ]
+    },
+    "druck": {
+      "id": 5, "name": "Drucksensor",
+      "q": [
+        {"key": "p", "nr": 2, "unit": "hPa", "label": "Druck"},
+        {"key": "T", "nr": 3, "unit": "°C",  "label": "Temperatur"}
+      ]
+    },
+    "laser": {
+      "id": 6, "name": "Laser-Distanz",
+      "q": [
+        {"key": "s", "nr": 2, "unit": "cm",   "label": "Entfernung"},
+        {"key": "v", "nr": 3, "unit": "cm/s", "label": "Geschwindigkeit"}
+      ],
+      "cmd": [
+        {"key": "zero", "nr": 32, "type": "button", "label": "Nullen"}
+      ]
+    },
+    "ultraschall": {
+      "id": 7, "name": "US-Distanz",
+      "q": [
+        {"key": "s", "nr": 2, "unit": "cm",   "label": "Entfernung"},
+        {"key": "v", "nr": 3, "unit": "cm/s", "label": "Geschwindigkeit"}
+      ]
+    },
+    "umwelt": {
+      "id": 8, "name": "Umweltsensor",
+      "q": [
+        {"key": "T",    "nr": 2, "unit": "°C",  "label": "Temperatur"},
+        {"key": "RH",   "nr": 3, "unit": "%",   "label": "Luftfeuchte"},
+        {"key": "AQI",  "nr": 4, "unit": "",    "label": "Luftqualität"},
+        {"key": "TVOC", "nr": 5, "unit": "ppb", "label": "TVOC"},
+        {"key": "eCO2", "nr": 6, "unit": "ppm", "label": "eCO2"}
+      ]
+    },
+    "lichtschranke": {
+      "id": 9, "name": "Lichtschranke", "event": "tE",
+      "q": [
+        {"key": "tL", "nr": 2, "unit": "s",  "label": "Laufzeit"},
+        {"key": "tV", "nr": 3, "unit": "s",  "label": "Verdunklungszeit"},
+        {"key": "T",  "nr": 4, "unit": "s",  "label": "Periodendauer"},
+        {"key": "n",  "nr": 5, "unit": "",   "label": "Anzahl"},
+        {"key": "tE", "nr": 6, "unit": "s",  "label": "Ereigniszeit"}
+      ]
+    },
+    "licht": {
+      "id": 10, "name": "Lichtsensor",
+      "q": [
+        {"key": "E",  "nr": 2, "unit": "lx", "label": "Beleuchtungsstärke"},
+        {"key": "IR", "nr": 3, "unit": "%",  "label": "Infrarot-Anteil"}
+      ]
+    }
+  }
+}

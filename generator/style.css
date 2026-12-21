@@ -1,0 +1,64 @@
+:root {
+  --bg: #f4f4f2; --card: #fff; --line: #d6d6d0; --text: #222; --muted: #6b6b66;
+  --accent: #c62828; --accent-soft: #fbe9e7; --warn: #8a5a00; --warn-bg: #fff4d6; --ok: #2e7d32;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: var(--text); background: var(--bg); }
+header { background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 16px; position: sticky; top: 0; z-index: 5; }
+h1 { font-size: 18px; margin: 0 0 8px; }
+h1 span { color: var(--muted); font-weight: normal; }
+h2 { font-size: 16px; margin: 0 0 6px; }
+h3 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#title { flex: 1 1 260px; }
+main { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(340px, 2fr) minmax(260px, 1fr); gap: 16px; padding: 16px; align-items: start; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+section { min-width: 0; }
+
+input, select, button { font: inherit; }
+input[type=text], input[type=number], select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: #fff; min-width: 0; }
+button, .filebtn { padding: 5px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; }
+button:hover, .filebtn:hover { border-color: #999; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:disabled { opacity: .5; cursor: default; }
+button.icon { padding: 2px 7px; color: var(--muted); }
+.filebtn input { display: none; }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+.check { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
+
+.list { display: flex; flex-direction: column; gap: 8px; }
+.add { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.card.auto { background: transparent; border-style: dashed; color: var(--muted); }
+.card.drop-over { outline: 2px solid var(--accent); }
+.head { display: flex; gap: 6px; align-items: center; }
+.head .grow { flex: 1; min-width: 0; }
+.head .type { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.handle { cursor: grab; color: var(--muted); user-select: none; padding: 0 2px; font-size: 16px; }
+.handle:active { cursor: grabbing; }
+.sub { margin: 6px 0 0 20px; font-size: 13px; }
+.sub .row { display: flex; gap: 6px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
+.calcform { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; padding: 6px; background: var(--bg); border-radius: 4px; }
+.calcform input[type=text] { width: 70px; }
+
+.items { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 20px; min-height: 8px; }
+.item { border-left: 4px solid var(--line); }
+.item.value { border-left-color: #39a7ff; }
+.item.graph { border-left-color: #ff7e22; }
+.item.manual { border-left-color: #2ec22e; }
+.fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 8px; align-items: center; margin-top: 6px; font-size: 14px; }
+.fields > label { color: var(--muted); }
+.fields .inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.swatch { display: inline-block; width: 16px; height: 16px; border-radius: 3px; border: 1px solid #aaa; vertical-align: middle; }
+.tabadd { display: flex; gap: 6px; margin: 8px 0 0 20px; flex-wrap: wrap; }
+.tabadd button { font-size: 13px; padding: 3px 8px; }
+.empty { color: var(--muted); font-size: 13px; font-style: italic; }
+
+#status .msg { padding: 6px 8px; border-radius: 4px; margin-bottom: 6px; font-size: 14px; }
+#status .err { background: var(--accent-soft); color: var(--accent); }
+#status .warn { background: var(--warn-bg); color: var(--warn); }
+#status .ok { color: var(--ok); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { background: #333; color: #fff; padding: 3px 8px; border-radius: 3px; font-size: 13px; }
+pre { background: var(--card); border: 1px solid var(--line); padding: 8px; white-space: pre-wrap; word-break: break-all; font-size: 13px; margin: 0; }

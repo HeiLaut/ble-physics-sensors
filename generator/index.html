@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>phyphox-Generator für die Sensor-Boxen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>phyphox-Generator <span>Sensor-Boxen</span></h1>
+  <div class="bar">
+    <input id="title" type="text" placeholder="Titel (Standard: Gerätenamen)" aria-label="Titel des Experiments">
+    <button id="btn-download" class="primary">Herunterladen (.phyphox)</button>
+    <button id="btn-save">Layout speichern</button>
+    <label class="filebtn">Öffnen …<input id="file-open" type="file" accept=".json,.phyphox"></label>
+    <button id="btn-new">Neu</button>
+  </div>
+</header>
+
+<main>
+  <section id="col-devices">
+    <h2>1. Geräte</h2>
+    <p class="hint">Reihenfolge = Reihenfolge der Auswahldialoge in phyphox.</p>
+    <div id="devices" class="list"></div>
+    <div class="add">
+      <select id="dev-type" aria-label="Sensortyp"></select>
+      <button id="btn-add-dev">+ Gerät</button>
+    </div>
+    <label class="check"><input id="debug" type="checkbox"> Debug-Tabs (je Größe über Handy-Zeit)</label>
+  </section>
+
+  <section id="col-tabs">
+    <h2>2. Tabs</h2>
+    <div id="tabs" class="list"></div>
+    <div class="add">
+      <button id="btn-add-tab">+ Tab</button>
+      <button id="btn-default-tabs">Ein Tab pro Größe</button>
+    </div>
+  </section>
+
+  <section id="col-status">
+    <h2>3. Ergebnis</h2>
+    <div id="status"></div>
+    <h3>Tabs in phyphox</h3>
+    <div id="preview" class="chips"></div>
+    <h3>Gleichwertiger Befehl</h3>
+    <pre id="cmd"></pre>
+    <p class="hint">Layout speichern, dann im Repo-Root ausführen. Eine erzeugte .phyphox-Datei lässt sich hier über „Öffnen …“ wieder bearbeiten.</p>
+  </section>
+</main>
+
+<script src="gen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
