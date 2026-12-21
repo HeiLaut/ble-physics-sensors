@@ -34,13 +34,13 @@
     <container size="0">spokes_per_cm</container>
   </data-containers>
   <input>
-    <bluetooth uuid="12345678-1234-1234-1234-123456789abc" mtu="0" mode="notification">
-      <output char="abcdef06-1234-1234-1234-123456789abc" conversion="string">time</output>
-      <output char="abcdef02-1234-1234-1234-123456789abc" conversion="string">lt</output>
-      <output char="abcdef03-1234-1234-1234-123456789abc" conversion="string">dt</output>
-      <output char="abcdef03-1234-1234-1234-123456789abc" conversion="string">dtView</output>
-      <output char="abcdef04-1234-1234-1234-123456789abc" conversion="string">sd</output>
-      <output char="abcdef05-1234-1234-1234-123456789abc" conversion="string">n</output>
+    <bluetooth uuid="4691d4d7-0009-4000-8000-000000000000" mtu="0" mode="notification">
+      <output char="4691d4d7-0009-4000-8000-000000000006" conversion="string">time</output>
+      <output char="4691d4d7-0009-4000-8000-000000000002" conversion="string">lt</output>
+      <output char="4691d4d7-0009-4000-8000-000000000003" conversion="string">dt</output>
+      <output char="4691d4d7-0009-4000-8000-000000000003" conversion="string">dtView</output>
+      <output char="4691d4d7-0009-4000-8000-000000000004" conversion="string">sd</output>
+      <output char="4691d4d7-0009-4000-8000-000000000005" conversion="string">n</output>
     </bluetooth>
   </input>
   <analysis>
