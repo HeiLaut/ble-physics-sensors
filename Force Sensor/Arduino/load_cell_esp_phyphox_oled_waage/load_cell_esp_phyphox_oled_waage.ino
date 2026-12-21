@@ -3,9 +3,12 @@
 #include <Preferences.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <driver/rtc_io.h>
 
 #define BUTTON_PIN 2 
-#define SENSOR_NAME "Kraftsensor OLED"
+#define SENSOR_NAME "Waage"
+#define SLEEP_S 300        // Sekunden ohne BLE-Verbindung bis zum Deep Sleep (auch an USB)
+#define WAKE_BUTTON true   // Taster weckt aus dem Deep Sleep (false, wenn kein Taster)
 #define SCREEN_WIDTH 128 // OLED display width, in pixels
 #define SCREEN_HEIGHT 32 // OLED display height, in pixels
 #define SDA 32
@@ -28,6 +31,20 @@ volatile bool  doTare  = false;
 int tara = 0;
 int reset = 0;
 float t_offset = 0;
+unsigned long lastActive = 0;   // letzter Zeitpunkt mit Verbindung oder Tastendruck (ms)
+
+void goToSleep() {
+  Serial.println("Keine BLE-Verbindung seit " + String(SLEEP_S) + " s, Deep Sleep. Aufwecken: Schalter aus/an oder Taster");
+  Serial.flush();
+  LoadCell.powerDown();
+  display.ssd1306_command(SSD1306_DISPLAYOFF);
+  if (WAKE_BUTTON) {
+    rtc_gpio_pullup_en((gpio_num_t)BUTTON_PIN);
+    rtc_gpio_pulldown_dis((gpio_num_t)BUTTON_PIN);
+    esp_sleep_enable_ext0_wakeup((gpio_num_t)BUTTON_PIN, 0);
+  }
+  esp_deep_sleep_start();
+}
 
 void setup() {
   Serial.begin(115200);
@@ -147,6 +164,10 @@ void setup() {
 
 void loop() {
   int buttonState = digitalRead(BUTTON_PIN);
+
+  // Deep Sleep, wenn laengere Zeit keine BLE-Verbindung
+  if (!buttonState || PhyphoxBLE::server().connections() > 0) lastActive = millis();
+  if (millis() - lastActive > SLEEP_S * 1000UL) goToSleep();
 
   if(!buttonState || doTare){
     doTare = false;

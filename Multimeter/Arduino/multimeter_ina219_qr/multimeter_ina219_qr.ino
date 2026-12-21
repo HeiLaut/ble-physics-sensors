@@ -1,4 +1,3 @@
-//#include <Wire.h>
 #include <Adafruit_INA219.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
@@ -6,16 +5,18 @@
 #include <BLE2902.h>
 #include <Wire.h>
 
-#define SDA 15
-#define SCL 13
-#define NAME "Multimeter B"
+#define SDA 21//15
+#define SCL 22//13
+#define NAME "Multimeter C"
 Adafruit_INA219 ina219;
-float interval = 20;
+#define INTERVAL 20               // Sendeintervall in ms (fest, wie Kraftsensor)
+unsigned long lastSend = 0;
 
-#define SERVICE_UUID   "8a740e1a-9aef-4962-a13f-53c20e827672"
-#define CHAR_UUID_T    "832d0712-c19b-476b-a681-7a23881aaee6"  // time
-#define CHAR_UUID_U    "78c243c1-0dce-4174-a147-e1d94109fc2a"  // signal time
-#define CHAR_UUID_I    "fc72ec29-f239-44c5-a453-b7353cb54e62"  // shadowing time
+// UUIDs aus sensors.json (multimeter, id 1) - nicht von Hand aendern
+#define SERVICE_UUID   "4691d4d7-0001-4000-8000-000000000000"
+#define CHAR_UUID_T    "4691d4d7-0001-4000-8000-000000000001"  // Zeit (s)
+#define CHAR_UUID_U    "4691d4d7-0001-4000-8000-000000000002"  // Spannung (V)
+#define CHAR_UUID_I    "4691d4d7-0001-4000-8000-000000000003"  // Stromstaerke (mA)
 
 BLECharacteristic *pCharT, *pCharU, *pCharI;
 bool deviceConnected = false;
@@ -49,6 +50,7 @@ void setup(void) {
   pCharT  = createChar(pService, CHAR_UUID_T);
   pCharU = createChar(pService, CHAR_UUID_U);
   pCharI = createChar(pService, CHAR_UUID_I);
+  
 
   pService->start();
   BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
@@ -72,8 +74,13 @@ void setup(void) {
 }
  
 void loop(void) {
+  // senden im festen Intervall (delay(20) ergab ~23 ms, also nur ~43 Werte/s)
+  unsigned long now = millis();
+  if (now - lastSend < INTERVAL) return;
+  lastSend += INTERVAL;
+  if (now - lastSend >= INTERVAL) lastSend = now;  // nach langer Pause nicht nachholen
 
-  float t = 0.001 * (float)millis();
+  float t = 0.001 * (float)now;
   float shuntvoltage = 0;
   float busvoltage = 0;
   float current_mA = 0;
@@ -86,15 +93,15 @@ void loop(void) {
   loadvoltage = busvoltage + (shuntvoltage / 1000);
   power_mW = current_mA*loadvoltage;
   
-    String sT   = String(t,2);
+    String sT   = String(t,3);
     String sU   = String(loadvoltage,2);
     String sI   = String(current_mA,2);
    
-
-    pCharT->setValue(sT.c_str()); pCharT->notify();
-    pCharU->setValue(sU.c_str()); pCharI->notify();
-    pCharI->setValue(sI.c_str()); pCharU->notify();
-  
+    if (deviceConnected) {
+      pCharT->setValue(sT.c_str()); pCharT->notify();
+      pCharU->setValue(sU.c_str()); pCharU->notify();
+      pCharI->setValue(sI.c_str()); pCharI->notify();
+    }
   
   Serial.print("t(s)");Serial.print(",");
   Serial.print(t);Serial.print(",");
@@ -104,6 +111,4 @@ void loop(void) {
   Serial.print(current_mA);Serial.print(",");
   Serial.print("P(mW)");Serial.print(",");
   Serial.println(power_mW);
-  
-  delay(interval);
 }

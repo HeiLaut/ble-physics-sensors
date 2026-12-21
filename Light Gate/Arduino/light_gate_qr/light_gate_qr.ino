@@ -10,17 +10,18 @@
 
 // ---- Pin-Configuration ----
 // LS4568 SIGNAL: 22, LED: 33 /LED Output must be disabled (Signal PIN22)
-#define SIGNAL_PIN 26//22//5//26
+//LS 1 Signal: 26, LED: 32
+#define SIGNAL_PIN 26
 #define BUTTON_PIN 27
 #define SDA_PIN 16   
 #define SCL_PIN 17
-#define LED_PIN 32//33//32
+#define LED_PIN 32
 #define LED_BUILTIN 22
 
 // ---- OLED ----
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 32
-#define NAME "LS 1"//"Einzel-Lichtschranke A"
+#define NAME "Einzel_Lichtschranke"//"Einzel-Lichtschranke A"
 
 Adafruit_SSD1306 oled(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
@@ -28,6 +29,10 @@ volatile int n = 0;
 volatile int t1 = 0;
 volatile int t2 = 0;
 volatile int timeArray[3] = {0, 0, 0};
+// Mitte der Verdunklung je Durchgang (us), fuer die Pendel-Periodendauer.
+// Die Mitte entspricht dem Durchgang der Pendelmitte, unabhaengig von
+// Groesse/Form des Pendelkoerpers und von der Geschwindigkeit.
+volatile unsigned long midArray[4] = {0, 0, 0, 0};
 volatile float laufT = 0;
 volatile float pendelT = 0;
 volatile float pendelF = 0;
@@ -48,13 +53,13 @@ int mode = 0;
 bool lastButtonState = HIGH;   
 
 
-#define SERVICE_UUID   "12345678-1234-1234-1234-123456789abc"
-#define CHAR_UUID_T    "abcdef01-1234-1234-1234-123456789abc"  // runtime
-#define CHAR_UUID_LT   "abcdef02-1234-1234-1234-123456789abc"  // signal time
-#define CHAR_UUID_DT   "abcdef03-1234-1234-1234-123456789abc"  // shadowing time
-#define CHAR_UUID_SD   "abcdef04-1234-1234-1234-123456789abc"  // period
-#define CHAR_UUID_N    "abcdef05-1234-1234-1234-123456789abc"  // count
-#define CHAR_UUID_ET   "abcdef06-1234-1234-1234-123456789abc" //event time 
+#define SERVICE_UUID   "4691d4d7-0009-4000-8000-000000000000"
+#define CHAR_UUID_T    "4691d4d7-0009-4000-8000-000000000001"  // runtime
+#define CHAR_UUID_LT   "4691d4d7-0009-4000-8000-000000000002"  // signal time
+#define CHAR_UUID_DT   "4691d4d7-0009-4000-8000-000000000003"  // shadowing time
+#define CHAR_UUID_SD   "4691d4d7-0009-4000-8000-000000000004"  // period
+#define CHAR_UUID_N    "4691d4d7-0009-4000-8000-000000000005"  // count
+#define CHAR_UUID_ET   "4691d4d7-0009-4000-8000-000000000006" //event time 
 
 BLECharacteristic *pCharT, *pCharLT, *pCharDT, *pCharSD, *pCharN, *pCharET;
 bool deviceConnected = false;
@@ -83,6 +88,12 @@ if (digitalRead(SIGNAL_PIN)) {
   timeArray[0] = timeArray[1];
   timeArray[1] = timeArray[2];
   timeArray[2] = t1;
+  // Mitte zwischen letzter fallender Flanke (t2) und dieser steigenden Flanke
+  unsigned long fall = (unsigned long)t2;
+  midArray[0] = midArray[1];
+  midArray[1] = midArray[2];
+  midArray[2] = midArray[3];
+  midArray[3] = fall + (now - fall) / 2;
   newEvent = true;
 } else {
   t2 = (int)micros();
@@ -168,9 +179,25 @@ void loop() {
     newEvent = false;
     float eT  = 0.000001f * (float)t1;
     laufT   = (timeArray[2] - timeArray[1]) * 0.000001f;
-    pendelT = (timeArray[2] - timeArray[0]) * 0.000001f;
-    pendelF = 1.0f / pendelT;
-    Serial.println(String(t) + " | " + String(laufT,3) + " | " + String(verdT,4) + " | " +String(pendelT,3) + "|" + String(n));
+    // Werte der ISR in einem Rutsch kopieren (sonst evtl. halb aktualisiert)
+    noInterrupts();
+    unsigned long m0 = midArray[0], m1 = midArray[1], m2 = midArray[2], m3 = midArray[3];
+    int nNow = n;
+    interrupts();
+    // Periode = Mitte jetzt minus Mitte vorletzter Durchgang.
+    // Ab der 2. Periode Mittelwert der letzten beiden Perioden
+    // (je eine pro Durchgangsrichtung, gleicht kleine Spruenge aus).
+    if (nNow >= 4) {
+      pendelT = ((m3 - m1) + (m2 - m0)) * 0.5e-6f;
+    } else if (nNow >= 3) {
+      pendelT = (m3 - m1) * 0.000001f;
+    }
+    pendelF = (pendelT > 0) ? 1.0f / pendelT : 0;
+    Serial.print("t(s),");    Serial.print(eT, 4);
+    Serial.print(",tL(s),");  Serial.print(laufT, 4);
+    Serial.print(",tV(s),");  Serial.print(verdT, 4);
+    Serial.print(",T(s),");   Serial.print(pendelT, 4);
+    Serial.print(",n,");      Serial.println(nNow);
      if (deviceConnected) {
    // String sT       = String(t,4);
     String sLaufT   = String(laufT,4);
