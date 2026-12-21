@@ -23,31 +23,29 @@ include<CASE/oled_case.scad>
 //"Version A" 1kg load cell 80x12.7 2x M4; 2x M5
 //"Version B" 1kg load cell 75x12.7 4x M4
 //"Version C" 100g load cell 47x12 4xM3
-<<<<<<< Updated upstream
-Load_Cell_Version = "Version C";
-=======
-Load_Cell_Version = "Version A";
->>>>>>> Stashed changes
+Load_Cell_Version = "Version B";
 
-panel1 = 1;
-panel2 = 1;
+panel1 = 0;
+panel2 = 0;
 keystone = 0;
 oled = 0;
 bottom = 1;
-top = 1;
-loadcell_connector = 1;
+top = 0;
+loadcell_connector = 0;
 lockscrew = 0;
-
-x = 45;//;32;//45;
+tarbutton = false;
+adafruirNAU7802 = false;
+TEXT = "Kraft 1N ";
+x = Load_Cell_Version=="Version C" ? 40 : 45;
 y = 85;//85;
 z = 50;
-wall=2;
+wall=4;
 cutheight = 17.5;
 parts = 0;
 
 if(bottom)bottom();
 
-if(top)up(z+20)case([x,y,z],part = "top",cutheight=cutheight,button = 1,wall=wall);
+if(top)up(z+20)case([x,y,z],part = "top",cutheight=cutheight,button = tarbutton,wall=wall);
 
 if(panel1)translate([0,60,23])plate1();
 
@@ -60,12 +58,21 @@ left(100)if(lockscrew)lockscrew(l=10,cut = true);
 *right(12.2)up(25)loadcell();
 
 module plate2(){
-case([x,y,z],part = "plate",cutheight=cutheight,switchpos=[0,15],switch=1, jst=0,usbC = 1,wall=wall);
+        case(part = "switchclip");
+
+    difference(){
+        case([x,y,z],part = "plate",cutheight=cutheight,switchpos=[0,15],switch=1, jst=0,usbC = 1,wall=wall);
+        translate([6.5,-0.5,-2])cuboid([14,10,8],anchor=FRONT,chamfer = 0.5, except=[BACK,FRONT]);
+        translate([6.5,4.5,-6])cuboid([100,1.5,15],anchor=BACK,chamfer = 0.5, except=[BACK,FRONT]);
+        }
 }
 
 module load_connector(){
     rotate([0,0,90])difference(){
-       left(16.5)cuboid([47,9,15]);
+        union(){
+            left(16.5)cuboid([47,9,15]);
+            if(Load_Cell_Version == "Version C")translate([-20,-8,0])cuboid([9,7,15]);
+            }
         if(Load_Cell_Version == "Version B"){
         for(i=[[-22,0,0],[-32,0,0]]){
                 translate(i)ycyl(h = 60, d = 4); 
@@ -103,7 +110,7 @@ module plate1(){
     xR=-8;
     zR=5;
     difference(){
-        down(12)case([x,y,z],part = "plate",cutheight=cutheight,button = 1,wall=wall);
+        down(12)case([x,y,z],part = "plate",cutheight=cutheight,wall=wall);
         if(keystone)translate([xR,0,zR+2])cuboid([15.3,30,25.4]);
         if(oled)translate([-10,0,0])rotate([90,90,0])oledCase("cutout");
 
@@ -131,7 +138,8 @@ module rodmount(){
 module bottom(){
     difference(){
         union(){
-            case([x,y,z],part = "bottom",cutheight=cutheight,explode = 0,wall=wall,embossrot=[90,0,-90],embosspos=[-x/2-wall+0.2,0,7],embosstext="Kraftsensor 1 N");
+            case([x,y,z],part = "bottom",cutheight=cutheight,lolinsnap = true,explode = 0,wall=wall,
+            embosspos=[-30,-5],embosstext=TEXT);
             if(parts)translate([x/2-10,0,z/2])loadcell();
         //innere verstärkung
             translate([x/2,80/2-30/2+3,z/2])cuboid([4,25,20],chamfer=4,except=[FRONT,BACK,RIGHT],anchor=RIGHT);
@@ -139,33 +147,32 @@ module bottom(){
             }//end union
         if(Load_Cell_Version == "Version B"){
             for(i=[22,32]){
-            translate([x/2,i,z/2])xcyl(d=4.5,h=40);
-            translate([x/2+0.5,i,z/2])xcyl(d1=4.5,d2=8,h=3);
+            #translate([x/2+wall,i,z/2])xcyl(d=4.5,h=20,chamfer2=-1.75,anchor = RIGHT);
+            //translate([x/2+0.5,i,z/2])xcyl(d1=4.5,d2=8,h=3);
             }//end for
         }//end if
         else if(Load_Cell_Version == "Version A"){
           for(i=[20,35]){
-            translate([x/2,i,z/2])xcyl(d=5,h=40);
-            translate([x/2+0.5,i,z/2])xcyl(d1=5,d2=9,h=3);
+            translate([x/2+wall,i,z/2])xcyl(d=5,h=40,anchor=RIGHT,chamfer2 = -2);
         }
         }else{//Version C
                 for(k=[-1,1]){
-<<<<<<< Updated upstream
-                translate([x/2-8,20,3*k+25]){
-                    #xcyl(d=3.2,h=10,chamfer2=-1,anchor=LEFT);
-=======
-                translate([14.5,20,3*k+25]){
-                    xcyl(d=3.2,h=20);
-                    xcyl(d=3.2,h=20,chamfer2=-1);
->>>>>>> Stashed changes
+                translate([x/2+wall,20,3*k+25]){
+                    #xcyl(d=3.2,h=12,chamfer2=-1,anchor=RIGHT);
                  }
                 
             }
         }
-          left(x/2)up(z/2)xcyl(h=10,d=8);
+          left(x/2)up(z/2)xcyl(h=10,d=10);
 
         }
      if(parts)import("parts/hx711.stl");
+     if(adafruirNAU7802){
+        for(x = [-1,1])for(y =[-1,1])translate([20.3/2*x,17.8/2*y+28,0])difference(){
+            cyl(d = 4.5, h  = 5,anchor = BOTTOM);
+            cyl(d = 1.5, h  = 5,anchor = BOTTOM);
+        }
+     }
 }
 
 module loadcell(){

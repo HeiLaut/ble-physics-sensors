@@ -42,7 +42,7 @@ module case(
    rd = 2, //chamfer radius
    cutheight = 2, //offset of cutheight
    snap = 2, //width of snap 
-   part = "all",//top, bottom, plate
+   part = "all",//top, bottom, plate, switchclip (Bügel für den Ein/Aus-Schalter)
    explode = 0, //show parts seperate
    lolin32lite = true, //lolin32lite mount
    lolinspace = 7.4, //spacing of lolin32lite aboce bottom part
@@ -57,7 +57,7 @@ module case(
    charge_view = 0,//add hole on top to see charging-LED
    power_view = 0,//add hole on top to see power-LED
    buttonpos = [0,4],//position of button in top part [x,y]
-   switch = 0, //mounting for on-off-switch in plate
+   switch = 0, //mounting for on-off-switch in plate (Bügel separat: part = "switchclip")
    switchpos = [0,5],//switch postion [y,z]
    switchrot = 0,//rotation of switch in degree
    embosstext = "",//embosstext on bottom part
@@ -69,7 +69,7 @@ module case(
    x = size[0];
    y = size[1];
    z = size[2];
-   embosspos = [x/2+2-0.2,embosspos[0],embosspos[1]];
+   embosspos = [x/2+wall-0.2,embosspos[0],embosspos[1]];
 
 
    ox = x+2*wall;
@@ -245,37 +245,92 @@ module case(
 +lolinspace])cuboid([9,5,6],rounding = 1, except=[FRONT,BACK]);
          //of/on switch hole
          if(switch)translate([switchpos[0],0,switchpos[1]])rotate([-90,switchrot,0]){
-           switchcase(1);
+           switchcase("hole");
            translate([6,0,-wall/2+0.2])cyl(d=2,h=0.4);
            }
          }
          //of/on switch mount
-         if(switch)translate([switchpos[0],1-0.1,switchpos[1]])rotate([-90,switchrot,0])switchcase(0);
+         if(switch)translate([switchpos[0],wall/2-0.01,switchpos[1]])rotate([-90,switchrot,0])switchcase("mount");
    }
+   }
+   if(part == "switchclip"){
+      switchcase("print");
    }
 }//end case
 
-module switchcase(hole = false){
-   a = [4.5,4.4,3];//top cut
-   b=[5,6,2];
-   c= [3.5,4.4,0.5];
-   if(hole){
-   cuboid([7,3.7,3*2]);
-   }else{
-   left(10.7/2)difference(){
-      cuboid(b,anchor=RIGHT+BOTTOM);
-      cuboid(a,anchor=RIGHT+BOTTOM);
-      cuboid(c,anchor=RIGHT+BOTTOM);
+// Ein/Aus-Schiebeschalter (SS12D00) mit Aufclip-Bügel
+// part: "hole"  = Durchbruch im Plate (abziehen)
+//       "mount" = Halterung auf der Plate-Innenseite (z=0 = Innenfläche)
+//       "clip"  = Bügel in Einbaulage
+//       "print" = Bügel druckfertig auf der Seite (Schlitz oben, ohne Support)
+module switchcase(part = "mount"){
+   // Schalter
+   flange    = [19.5, 4.4, 0.5]; // Flansch [Länge, Breite, Dicke]
+   body_l    = 10.5;             // Körperlänge
+   body_h    = 5;                // Körpertiefe hinter dem Flansch
+   hole_dist = 14.55;            // Abstand der Flanschlöcher
+   sw_hole   = [7, 3.7];         // Durchbruch Schiebeknopf
+   // Passungen
+   pin_d     = 2.1;              // Positionierstift (Loch 2.8)
+   fit_l     = 0.3;              // Spiel Rahmen <-> Flansch in Länge (je Seite)
+   fit_w     = 0.25;             // Spiel Rahmen <-> Flansch in Breite (je Seite)
+   tol       = 0.1;              // Spiel Bügel <-> Block
+   preload   = 0.2;              // Vorspannung der Brücke auf den Schalterkörper
+   // Rastung (45°-Hinterschneidung, druckbar ohne Support)
+   dove      = 1.2;              // Hakenüberdeckung
+   dove_z    = 1.2;              // Beginn der Hinterschneidung über Plate
+   dove_gap  = 0.15;             // Spiel Haken <-> Schräge
+   top_ch    = 0.4;              // Einführfase oben außen am Block
+   // Bügel
+   clip_w    = 8;                // Breite
+   frame_w   = 10.4;             // Breite der Blöcke
+   leg_t     = 2;                // Beindicke
+   leg_gap   = 0.3;              // Abstand Beinende <-> Plate
+   bridge_t  = 2.5;              // Brückendicke
+   slot      = [7.5, 3.5];       // Kabelschlitz, zu einer Seite offen
+   // abgeleitet
+   frame_in  = body_l/2 + fit_l;
+   pocket    = flange[0]/2 + fit_l;
+   block_out = pocket + 1 + dove;
+   dove_in   = block_out - dove;
+   frame_h   = dove_z + dove + 0.8;
+   leg_in    = block_out + tol;
+   leg_out   = leg_in + leg_t;
+   tip       = dove_in + tol;                      // Hakenspitze
+   hz        = dove_z + tol - dove_gap*sqrt(2);    // Oberkante Hakenspitze
+   tipb      = hz - 0.15;                          // Unterkante Hakenspitze
+   bridge_z  = flange[2] + body_h - preload;
+   top_z     = bridge_z + bridge_t;
+
+   if(part == "hole") cuboid([sw_hole[0], sw_hole[1], 6]);
+   if(part == "mount") xflip_copy(){
+      difference(){
+         // Block mit Einführfase oben außen
+         right(frame_in) cuboid([block_out - frame_in, frame_w, frame_h], anchor = LEFT+BOTTOM, chamfer = top_ch, edges = TOP+RIGHT);
+         // Tasche für das Flanschende
+         translate([pocket, 0, -1]) cuboid([pocket - frame_in + 1, flange[1] + 2*fit_w, frame_h + 2], anchor = RIGHT+BOTTOM);
+         // 45°-Hinterschneidung (Fase bleibt als Überhang stehen), an beiden Enden geschlossen
+         translate([dove_in, 0, -1]) cuboid([dove + 1, clip_w + 2*tol, dove_z + dove + 1], anchor = LEFT+BOTTOM, chamfer = dove, edges = TOP+LEFT);
       }
-    right(10.7/2)mirror([1,0,0])difference(){
-      cuboid(b,anchor=RIGHT+BOTTOM);
-      cuboid(a,anchor=RIGHT+BOTTOM);
-      cuboid(c,anchor=RIGHT+BOTTOM);
-      }  
-   left(12.5/2+1.25/2+0.4)cyl(d=2.3,h=2,anchor=BOTTOM);
-   right(12.5/2+1.25/2+0.4)cyl(d=2.3,h=2,anchor=BOTTOM);
+      right(hole_dist/2) cyl(d = pin_d, h = 2, anchor = BOTTOM, chamfer2 = 0.3);   // Positionierstift
    }
-}
+   if(part == "clip") clip();
+   if(part == "print") up(clip_w/2) xrot(90) clip();
+
+   module clip(){
+      difference(){
+         up(leg_gap) cuboid([2*leg_out, clip_w, top_z - leg_gap], anchor = BOTTOM);
+         // Innenraum: Fasen oben = Verstärkung, Fasen unten = 45°-Oberseite der Haken
+         up(hz) cuboid([2*leg_in, clip_w + 2, bridge_z - hz], anchor = BOTTOM, chamfer = dove, except = [FRONT, BACK]);
+         // unter den Haken: Fasen = Einführschräge
+         up(tipb) cuboid([2*leg_in, clip_w + 2, tipb + 1], anchor = TOP, chamfer = dove, edges = [TOP+LEFT, TOP+RIGHT]);
+         // Durchgang zwischen den Hakenspitzen
+         up(bridge_z) cuboid([2*tip, clip_w + 2, bridge_z + 1], anchor = TOP);
+         // Kabelschlitz, zu einer Seite offen
+         translate([0, -slot[1]/2, bridge_z]) cuboid([slot[0], clip_w, 2*bridge_t + 2], anchor = FRONT);
+      }
+   }
+}//end switchcase
 
 
 module rodmount(){
