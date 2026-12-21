@@ -12,7 +12,7 @@
   https://github.com/BelfrySCAD/BOSL2
   
   needs Case2.scad
-  https://github.com/HeiLaut/ble-physics-sensors/blob/main/Case2.scad
+  https://github.com/HeiLaut/ble-physics-sensors/blob/main/CASE/Case2.scad
 */
 
 include<CASE/Case2.scad>
