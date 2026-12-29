@@ -1,104 +1,173 @@
-include<BOSL2/std.scad>
+include <BOSL2/std.scad>
 include <BOSL2/threading.scad>
+
+// ===== Parameter =====
+
 $fn = 60;
-//$slop = 0.13;
-dS = 7;
-pitch = 2;
-starts=2;
-h = 15;
+
+// Ausgabe
+assembled   = false;    // Einbauansicht statt Druckanordnung
+clip_test   = false;    // Teststück der Rinne mit Stift
+
+// Halter
+base_size   = [28, 120, 15];
+slot_size   = [13, 60];
+axle_y      = 15;
+stand_y     = 110;
+stand_d     = 10.5;
+
+// Stift
+pin_d       = 5;
+pin_l       = 27;
+pin_stop_d  = 12;
+hub_d       = 16;
+hub_h       = 3.5;
+pin_thread_l = 8;
+
+// Rinne
+pin_play    = 0.2;
+clip_neck   = 4.7;
+clip_open   = 7;
+finger_t    = 2.5;
+relief_w    = 0.5;
+relief_z    = -4.5;
+
+// Encoder-Rad
+wheel_d     = 52;
+wheel_h     = 4;
+slot_count  = 20;
+slot_r_in   = 12;
+slot_r_out  = wheel_d/2 - 2;
+
+// Gewinde
+screw_d     = 10;
+screw_pitch = 2;
+cut_over    = 0.1;      // Überstand des Innengewindes je Seite beim Ausschneiden
 
 
-module rodmount(mount = true,hole=0,l = 30){
-      difference(){
-      if(!hole)cuboid([15,15,8],rounding=2,except=[TOP,BOTTOM],anchor=BOTTOM);
-      if(mount){
-         threaded_rod(d=10, pitch = 2, $slop=0.2,internal=true,l = l,orient=TOP,anchor=BOTTOM);
-      }
-      }//end difference
-}//end rodmount
+// ===== Halter =====
 
-module base(){
-difference(){
-   cuboid([28,120,h],chamfer=2,except=[TOP,BOTTOM],anchor = FRONT);
-   cuboid([13,60,h+.2],chamfer=2,except=[TOP,BOTTOM,FRONT],anchor = FRONT);
-   for(i=[1,-1])translate([-5.3*i,15,0]){
-            rotate([-90*i,0,90])cyl(d1 = 20, h =5, d2 = 0.5,anchor = BOTTOM);
-            up(8)rotate([-90*i,90,90])prismoid(size1=[20,15], size2=[20,0.5], h=3.5,anchor=BOTTOM);
-            }
-   translate([0,110,0])cyl(d=10.5,h = 30);
-   #translate([0,110,0])rotate([-90,0,0])rodmount(hole=1,l=10);
-   }
-}
-
- 
-module rod(internal=false,l=20){
-         threaded_rod(l=l, internal = internal,pitch=pitch, d=dS,starts=starts,anchor=BOTTOM);
-
-}
-module wheel(expld = 0){
-   a = 360/20;
-   d_eff = 50;
-   d = d_eff + 2;
-   
-difference(){
-   union(){
-      xcyl(d =d,h=4)attach(RIGHT)cyl(d= 15, h =3,anchor=BOTTOM)attach(TOP)cyl(d1 = 15, h =5, d2 = 0.5,anchor=BOTTOM);
-      }
-   rotate([0,90,0])rotate_extrude()translate([d/2+2,0,0])scale([1.5,0.8,1])circle(2);
-   left(2)threaded_rod(h = 2.5, d = 15, pitch = 1, internal = true,anchor=BOTTOM,$slop=0.01,orient=RIGHT);
-
-   for(i=[0:a:360]){
-      left(5)rotate([i,0,0])rotate([0,90,0])rotate_extrude(angle=a/2)translate([12,0,0])square([d/2-14,10]);
-   //rotate([i,0,0])scale([1,0.3,1])translate([0,0,12])xcyl(d=10,h=20);
-   
-  }
- }
- //left(expld/2)threaded_rod(h = 7, d = 8, pitch = 0.75, anchor=BOTTOM,orient=RIGHT);
- left(expld)difference(){
-    xcyl(d= 15, h =3){
-        attach(LEFT)cyl(d1 = 15, h =5, d2 = 0.5,anchor=BOTTOM);
-        attach(RIGHT)threaded_rod(h = 2, d = 15, pitch = 1, anchor=BOTTOM);
+module base() {
+    difference() {
+        cuboid(base_size, chamfer=2, except=[TOP,BOTTOM], anchor=FRONT);
+        cuboid([slot_size.x, slot_size.y, base_size.z + 0.2],
+               chamfer=2, except=[TOP,BOTTOM,FRONT], anchor=FRONT);
+        clip_cutout();
+        translate([0, stand_y, 0]) {
+            cyl(d=stand_d, h=30);
+            rotate([-90,0,0])
+                threaded_rod(d=screw_d, pitch=screw_pitch, l=10,
+                             internal=true, $slop=0.2, anchor=BOTTOM);
         }
-    *left(expld)threaded_rod(h = 4, d = 8, pitch = 1, internal = true,anchor=BOTTOM,$slop=0.1,orient=RIGHT);}
-
-}
-module screw(l = 50,h=5,d=10,head = 0,orient= TOP){
-   difference(){
-   union(){
-      threaded_rod(d=d-0.1, pitch = 2, l = l,orient=orient,anchor=TOP,bevel2=1);
-      if(head){
-   sphere(d=d-1.7,anchor=BOTTOM);
-   down(0.1)cyl(d=d-3,h=9/2,anchor=BOTTOM);
-   }
-   down(l-0.2)cuboid([d,d*2.5,d*1.5],chamfer = 2, except=[TOP],anchor = TOP);
-   
-   }
-   translate([-d/2,0,10])cuboid([2,d*2.5,l*4],anchor=TOP);
-   }//end difference
-   
-   if(head){
-   wall=3;
-   up(12)rotate([180,0,0])difference(){
-   union(){
-      cyl(d=d-1.6+wall,h=4.2,anchor=BOTTOM);
-      cyl(d=18,h=3,anchor=TOP);
-        }
-      down(2)sphere(d=d-1.6,anchor=BOTTOM);
-      //up(7)cuboid([15,15,10]);
-      for(i=[0,90]){
-         rotate([0,0,i])cuboid([2,15,7.5],anchor=BOTTOM);
-         }
-      }
-      }//end head
-   }
-
-   
-difference(){
-union(){
-    base();
-    fwd(10)wheel(expld = 10);
     }
-*back(15)cuboid(100,anchor=BACK);
 }
 
-translate([0,130,0])rotate([90,-90,0])screw(l=10);
+// Rinne für den Stift mit Engstelle und Entlastungsschlitzen
+module clip_cutout() {
+    bore_d = pin_d + pin_play;
+    top    = base_size.z/2 + 0.1;
+    translate([0, axle_y, 0]) rotate([90,0,90])
+        linear_extrude(base_size.x + 1, center=true) {
+            circle(d=bore_d);
+            translate([-clip_neck/2, 0]) square([clip_neck, top]);
+            polygon([[-clip_neck/2, 3], [clip_neck/2, 3],
+                     [clip_open/2, top], [-clip_open/2, top]]);
+            translate([-relief_w/2, relief_z]) square([relief_w, -relief_z]);
+            for (side = [0,1]) mirror([side, 0])
+                translate([bore_d/2 + finger_t, relief_z])
+                    square([relief_w, top - relief_z]);
+        }
+}
+
+module clip_test_piece() {
+    intersection() {
+        base();
+        translate([slot_size.x/2, axle_y, 0])
+            cuboid([20, 20, 20], anchor=LEFT);
+    }
+}
+
+
+// ===== Encoder-Rad =====
+
+module wheel() {
+    difference() {
+        xcyl(d=wheel_d, h=wheel_h)
+            attach(RIGHT) cyl(d=hub_d, h=hub_h, anchor=BOTTOM);
+        rim_groove();
+        encoder_slots();
+        left(wheel_h/2 + cut_over)
+            threaded_rod(d=screw_d, pitch=screw_pitch, l=wheel_h + hub_h + 2*cut_over,
+                         internal=true, $slop=0.2, anchor=BOTTOM, orient=RIGHT);
+    }
+}
+
+module rim_groove() {
+    rotate([0,90,0]) rotate_extrude()
+        translate([wheel_d/2 + 2, 0]) scale([1.5, 0.8]) circle(2);
+}
+
+module encoder_slots() {
+    step = 360/slot_count;
+    for (i = [0:slot_count-1])
+        left(5) rotate([i*step, 0, 0]) rotate([0,90,0])
+            rotate_extrude(angle=step/2)
+                translate([slot_r_in, 0]) square([slot_r_out - slot_r_in, 10]);
+}
+
+// ===== Stift =====
+
+// Radmitte liegt bei z = 0
+module pin() {
+    cone_h = (pin_stop_d - pin_d)/2;
+    stop_z = -wheel_h/2;
+    cyl(d=pin_d, h=pin_l);
+    up(stop_z) cyl(d=pin_stop_d, h=0.5, anchor=TOP);
+    up(stop_z - 0.5) cyl(d1=pin_d, d2=pin_stop_d, h=cone_h, anchor=TOP);
+    up(stop_z)
+        threaded_rod(d=screw_d - 0.1, pitch=screw_pitch, l=pin_thread_l,
+                     $slop=0.2, anchor=BOTTOM);
+}
+
+
+// ===== Klemmschraube =====
+
+module screw(l=50) {
+    d = screw_d;
+    difference() {
+        union() {
+            threaded_rod(d=d-0.1, pitch=screw_pitch, l=l, bevel2=1, anchor=TOP);
+            down(l-0.2)
+                cuboid([d, d*2, d*1.5], chamfer=2, except=[TOP], anchor=TOP);
+        }
+        translate([-d/2, 0, 10]) cuboid([2, d*2.5, l*4], anchor=TOP);
+    }
+}
+
+
+
+// ===== Anordnung =====
+
+module print_layout() {
+    up(base_size.z/2) base();
+    translate([50, 30, wheel_h/2]) rotate([0,-90,0]) wheel();
+    translate([35, 80, pin_l/2]) pin();
+    translate([0, 130, screw_d/2]) rotate([90,-90,0]) screw(l=10);
+}
+
+module assembly() {
+    base();
+    back(axle_y) {
+        wheel();
+        xrot(180) rotate([0,90,0]) pin();
+    }
+}
+
+module test_layout() {
+    up(base_size.z/2) clip_test_piece();
+    translate([35, axle_y, pin_l/2]) pin();
+}
+
+if (clip_test) test_layout();
+else if (assembled) assembly();
+else print_layout();
