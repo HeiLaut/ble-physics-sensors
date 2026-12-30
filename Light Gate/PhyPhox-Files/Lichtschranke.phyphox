@@ -253,4 +253,15 @@
       </value>
     </view>
   </views>
+  <export>
+    <set name="Lichtschranke">
+      <data name="t (s)">timeView</data>
+      <data name="n">nView</data>
+      <data name="tL (s)">lt</data>
+      <data name="tV (s)">dtView</data>
+      <data name="T (s)">sd</data>
+      <data name="s (cm)">distance</data>
+      <data name="v (cm/s)">velocity</data>
+    </set>
+  </export>
 </phyphox>
