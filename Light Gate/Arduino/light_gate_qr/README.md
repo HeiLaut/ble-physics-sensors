@@ -3,8 +3,7 @@ the experiment must be added to phyphox manually, either via the provided QR cod
 or the .phyphox file, which can be found in the PhyPhox-Files folder.
 
 If the shadowing-time readings are wrong,
-digitalRead(SIGNAL_PIN) must be replaced with !digitalRead(SIGNAL_PIN)
-in lines 76 and 152,
+change DARK_LEVEL at the top of the sketch from LOW to HIGH,
 
 or vice versa.
 
@@ -18,8 +17,7 @@ muss das Experiment manuell zu phyphox hinzugefügt werden, entweder über den m
 oder die .phyphox-Datei, die sich im Ordner PhyPhox-Files befindet.
 
 Sind die Messwerte der Verdunklungszeiten falsch,
-ist in den Zeilen 76 und 152
-digitalRead(SIGNAL_PIN) durch !digitalRead(SIGNAL_PIN) zu ersetzen
+ist DARK_LEVEL am Anfang des Sketches von LOW auf HIGH zu stellen
 
 oder umgekehrt.
 
